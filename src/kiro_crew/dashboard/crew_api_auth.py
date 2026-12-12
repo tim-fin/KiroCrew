@@ -150,6 +150,7 @@ APP_SERVED_ROUTES: Final = frozenset(
         ("GET", "/v1/crew/artifacts/{artifact_id}/versions"),
         ("GET", "/v1/crew/artifacts/{artifact_id}/comments"),
         ("POST", "/v1/crew/artifacts/{artifact_id}/comments"),
+        ("POST", "/v1/crew/github/commands/{command_id}"),
     }
 )
 
