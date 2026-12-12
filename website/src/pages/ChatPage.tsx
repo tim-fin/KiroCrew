@@ -43,6 +43,7 @@ import { useRunInTerminalConfig, useAppPanelReveal } from './chat/page/panelTabs
 import { useComposerSend } from './chat/page/composerSend'
 import { useFollowupCardActions, useFollowupStarts } from './chat/page/followupCardActions'
 import { usePaneLayoutState, usePanelLayout } from './chat/page/paneLayout'
+import { useSplitDraftHandoff } from './chat/page/splitDraftHandoff'
 import { usePageSelectionActions, useMessageActions } from './chat/page/messageActions'
 import { useTranscriptPins } from './chat/page/transcriptPins'
 import { useTranscriptRendering } from './chat/page/transcriptRendering'
@@ -661,6 +662,10 @@ export default function ChatPage({ mode, embedded, embedMode, popout, noUrlSync 
     dashCfg, splitFeatureEnabled, linkPreviewsOn, socialShareOn, jevAutoConsented, connectionsUiOn, openActivePopout, focusActivePopout, returnSelfToMain, activePoppedOut, planTaskId,
   } = usePageFlags({
     activeSlot, messages, splitMode, fileDrafts, saveDrafts, prevSlot, activeSlotRef, composerSlotRef, pendingFilesRef, setPendingFiles,
+  })
+  // After the staged persistence and composer-key advance (see useSplitDraftHandoff).
+  useSplitDraftHandoff({
+    splitOn: splitMode && splitFeatureEnabled, composerSlotRef, composerDraft, stores: draftStores, pendingFilesRef, pasteBlocksRef, setPendingFiles, setPasteBlocks,
   })
   const pageOwnsComposer = !(activeSlotRemoteBound || (splitMode && splitFeatureEnabled) || crewWindow)
   const {
