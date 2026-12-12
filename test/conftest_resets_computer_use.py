@@ -27,11 +27,12 @@ def _fresh_computer_use_warning(_floor_monkeypatch):
 
 @per_test_guard
 def _fresh_computer_use_driver_runtime():
-    """Start and end every test with no open-source driver state left by another.
+    """Start and end every test with no driver state left by another.
 
     The shared supervisor keeps the data home it was first built for (and a child),
-    ``install.PROGRESS`` the last install's outcome, and ``setup._install_thread`` and
-    the setup handler's ``_inflight`` the last action, all process-wide. A test that
+    ``install.PROGRESS`` the last install's outcome, ``setup._install_thread`` and
+    the setup handler's ``_inflight`` the last action, and ``stuck_windows._held``
+    the calls into each window that have not returned, all process-wide. A test that
     never imported a module pays one dict lookup.
     """
 
@@ -48,6 +49,12 @@ def _fresh_computer_use_driver_runtime():
         handler = sys.modules.get("kiro_crew.dashboard.handlers.computer_use_setup")
         if handler is not None:
             handler._inflight = None
+        # A call one test gave up on, or left held, would refuse the next test's call
+        # into the same window id.
+        stuck_windows = sys.modules.get("kiro_crew.computer_use.stuck_windows")
+        if stuck_windows is not None:
+            with stuck_windows._lock:
+                stuck_windows._held.clear()
 
     clear()
     try:
